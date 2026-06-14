@@ -189,6 +189,7 @@ public class Login {
             System.out.println("1) Send Messages");
             System.out.println("2) Show recently sent messages");
             System.out.println("3) Quit");
+            System.out.println("4) Stored Messages");
             System.out.print("Choose an option: ");
 
             int menuChoice = Integer.parseInt(scanner.nextLine());
@@ -249,13 +250,79 @@ public class Login {
 
                 case 3:
                     System.out.println("\nThank you for using QuickChat. Goodbye!");
-                    Message.displayAllSentMessages();
                     System.out.println("\nTotal messages sent: " + Message.returnTotalMessages());
                     running = false;
                     break;
-
+                
+                case 4:
+                    boolean storedMenuRunning = true;
+                    
+                    while (storedMenuRunning){
+                       System.out.println("\n--STORED MESSAGES MENU--");
+                       System.out.println("a) Display sender and recipient of all stored messages");
+                       System.out.println("b) Display the longest message");
+                       System.out.println("c) Search for a message by ID");
+                       System.out.println("d) Search messages by recipient");
+                       System.out.println("e) Delete a message using message hash");
+                       System.out.println("f) Display full report ");
+                       System.out.println("g) Back to main menu");
+                       System.out.print("choose: ");
+                       
+                   String subChoice = scanner.nextLine();
+                   
+              switch (subChoice){
+                  
+                  case "a":
+                       System.out.println(Message.displayStoredMessages());
+                         
+                       break;
+                  
+                  case "b":
+                       System.out.println("Longest message: " + Message.longestMessage());
+                      
+                       break;
+                  case "c":
+                       System.out.print("Enter message ID to search: ");
+                       String searchID = scanner.nextLine();
+                       System.out.println(Message.searchByMessageID(searchID));
+                        
+                       break;
+                       
+                  case "d":
+                      System.out.print("Enter recipient number to search: ");
+                      String searchRecipient = scanner.nextLine();
+                      System.out.println(Message.searchByRecipient(searchRecipient));
+                       
+                      break;
+                      
+                  case "e":
+                      System.out.print("Enter message hash to delete: ");
+                      String searchHash = scanner.nextLine();
+                      System.out.println(Message.deleteByHash(searchHash));
+                      
+                       break;
+                       
+                   case "f":
+                       System.out.println(Message.displayReport());
+                       
+                        break;
+                        
+                   case "g":
+                        storedMenuRunning = false;
+                         
+                        break;
+                      
+                   default:
+                       System.out.println("Invalid option.");
+                       
+                        break;
+                   
+                   }
+                 
+                }
+                            
                 default:
-                    System.out.println("Invalid option. Please choose 1, 2, or 3.");
+                    System.out.println("Invalid option. Please choose 1, 2, 3 or 4 .");
                     break;
             }
         }

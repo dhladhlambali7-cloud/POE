@@ -17,12 +17,28 @@ public class Message {
     private String recipient;
     private String messageText;
     private String messageHash;
+    private String flag;//"sent", "stored", or "Disregarded"
+    
+    //--------------------------------------------------------------------------
+    //BASIC ARRAYS to store all messages (max 100 messages)
+    //Static means they are shared  across all Message Objects
+    //--------------------------------------------------------------------------
+    
+    private static String[] sentMessages = new String[100];
+    private static String[] disregardedMessages = new String[100];
+    private static String[] storedMessages = new String[100];
+    private static String[] messageHashes = new String[100];
+    private static String[] messageIDs = new String[100];
+    private static String[] recipients = new String[100];
+    private static String[] messageTexts = new String[100];
+    
 
-    // Shared list that stores ALL sent messages (static = shared across all objects)
-    private static ArrayList<String> sentMessages = new ArrayList<>();
-
-    // Counts total messages sent
-    private static int totalMessagesSent = 0;
+    
+    //Counters to track how many items are in each array 
+    private static int sentCount = 0;
+    private static int disregardedCount =0;
+    private static int storedCount = 0;
+    private static int totalCount =0;
 
     // -----------------------------------------------------------------------
     // CONSTRUCTOR
@@ -63,7 +79,8 @@ public class Message {
     public String checkRecipientCell() {
         String regex = "\\+[0-9]{1,3}[0-9]{6,10}";
         if (recipient.matches(regex)) {
-            return "Cell phone number successfully captured.";
+            return "Cell phone number successfully c"
+                    + "captured.";
         } else {
             return "Cell phone number is incorrectly formatted or does not contain " +
                    "an international code. Please correct the number and try again.";
@@ -99,15 +116,40 @@ public class Message {
     public String sentMessage(int choice) {
         switch (choice) {
             case 1:
-                totalMessagesSent++;
-                sentMessages.add(printMessages());
+                // save to sent arrays 
+                flag = "Sent";
+                sentMessages[sentCount] = messageText;
+                messageHashes[totalCount] = messageHash;
+                messageIDs[totalCount] = messageID;
+                recipients[totalCount] = recipient;
+                messageTexts[totalCount] = messageText;
+                sentCount++;
+                totalCount++;
                 return "Message successfully sent.";
+                
             case 2:
+                //save to disregarded array
+                flag = "Disregarded";
+                disregardedMessages[disregardedCount] = messageText;
+                disregardedCount++;
                 return "Press 0 to delete the message.";
+                
             case 3:
+                //savebto stored arrays
+                flag = "Stored";
+                storedMessages[storedCount] = messageText;
+                messageHashes[totalCount] = messageHash;
+                messageIDs[totalCount] = messageID;
+                recipients[totalCount] = recipient;
+                messageTexts[totalCount] = messageText;
+                storedCount++;
+                totalCount++;
                 return "Message successfully stored.";
+                
             default:
                 return "Invalid option. Please choose 1, 2, or 3.";
+                
+           
         }
     }
 
@@ -127,24 +169,101 @@ public class Message {
     // Returns total number of messages sent
     // -----------------------------------------------------------------------
     public static int returnTotalMessages() {
-        return totalMessagesSent;
+        return sentCount;
     }
 
     // -----------------------------------------------------------------------
-    // Displays all sent messages
+    // Stored Messages Menu
     // -----------------------------------------------------------------------
-    public static void displayAllSentMessages() {
-        if (sentMessages.isEmpty()) {
-            System.out.println("No messages have been sent yet.");
-        } else {
-            System.out.println("\n========== ALL SENT MESSAGES ==========");
-            for (int i = 0; i < sentMessages.size(); i++) {
-                System.out.println("\n--- Message " + (i + 1) + " ---");
-                System.out.println(sentMessages.get(i));
+   //a. Display sender and recipient of all stored messages
+    public static String displayStoredMessages(){
+        if (storedCount == 0){
+            return "No stored messages.";
+        }
+        StringBuilder result = new StringBuilder();
+         for (int i = 0; i < storedCount; i++){
+             result.append("Recipient: ").append(recipients[i]).append(" Messages: ")
+                     .append(storedMessages[i]).append("\n");
+             
+               }
+         return result.toString();
+    }
+    
+    //b. Display the longest stored message
+    public static String longestMessage(){
+        if (totalCount ==0){
+            return  "No messages available. ";
+        }
+        String longest = messageTexts[0];
+        for (int i = 1; i < totalCount; i++){
+            if (messageTexts[i] != null && messageTexts[i].length() > longest.length()){
+                longest =messageTexts[i];
             }
         }
+           return longest;
     }
-
+   //c. Search for a message by ID and recipient and message 
+    public static String searchByMessageID(String searchID){
+        for (int i = 0; i < totalCount; i++){
+            if (messageIDs[i] != null && messageIDs[i].equals(searchID)){
+                return "Recipient: " + recipients[i] + "\nMessage: " + messageTexts[i];
+                
+            }
+        }
+        return "Message ID not found. ";
+    }
+  //d.Search all messages for a particular recipient
+    public static String searchByRecipient(String searchRecipient){
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < totalCount; i++){
+            if (recipients[i] != null && recipients[i].equals(searchRecipient)){
+                
+            }
+            result.append(messageTexts[i]).append("\n");
+        }
+         if (result.length() == 0){
+      return "No messages found for this recipient.";
+    }
+      return result.toString();
+}
+    //e. Delete a message using the message hash
+    public static String deleteByHash(String searchHash){
+        for(int i = 0; i < totalCount; i++){
+            if (messageHashes[i] != null && messageHashes[i].equals(searchHash)){
+                String deletedMessage = messageTexts[i];
+                //all elements left to fill the gap
+               for (int j = i; j < totalCount; i++){
+                    messageHashes[i] = messageHashes[i + 1];
+                    messageIDs[i] = messageIDs[i + 1];
+                    recipients[i] = recipients[i + 1];
+                    messageTexts[i] = messageTexts[i + 1];
+                }
+                messageHashes[totalCount - 1] = null;
+                messageIDs[totalCount - 1] = null;
+                recipients[totalCount - 1] = null;
+                messageTexts[totalCount - 1] =null;
+                totalCount--;
+                return "Message: \"" + deletedMessage + "\" successfully deleted.";
+            }
+        }
+        return "Message hash not found.";
+    }
+    //f. Display full report of all stored messages
+    public static String displayReport(){
+        if (totalCount == 0){
+            return "No messages to display.";
+        }
+        StringBuilder report = new StringBuilder();
+        report.append("====MESSAGE REPORT====\n");
+      for (int i = 0; i < totalCount; i++){
+          if (messageTexts[i] != null){
+              report.append("\nMessage Hash: ").append(messageHashes[i]).append("\n");
+              report.append("Recipient: ").append(recipients[i]).append("\n");
+              report.append("Message: ").append(messageTexts[i]).append("\n");
+          }
+      }
+      return report.toString();
+    }
     // Getters used by tests
     public String getMessageHash() {
         return messageHash;
@@ -152,5 +271,11 @@ public class Message {
 
     public String getMessageID() {
         return messageID;
+    }
+    public static int getSentCount(){
+        return sentCount;
+    }
+    public static String[] getSentMessages(){
+        return sentMessages;
     }
 }

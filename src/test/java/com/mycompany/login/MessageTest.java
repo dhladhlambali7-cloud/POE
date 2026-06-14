@@ -1,4 +1,4 @@
-
+ 
 package com.mycompany.login;
 
 
@@ -8,10 +8,85 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * MessageTest - unit tests for the Message class
  */
+ // -----------------------------------------------------------------------
+    // TEST 1: Sent messages array is correctly populated
+    // Test data: Message 1 "Did you get the cake?" and Message 4 "It is dinner time!"
+    // -----------------------------------------------------------------------
 public class MessageTest {
+    @Test
+    public void testSentMessagesArrayPopulated() {
+        Message msg1 = new Message(1, "+27834557896", "Did you get the cake?");
+        msg1.sentMessage(1); // Send
+
+        Message msg4 = new Message(4, "0838884567", "It is dinner time !");
+        msg4.sentMessage(1); // Send
+
+        String[] sent = Message.getSentMessages();
+        assertEquals("Did you get the cake?", sent[0]);
+        assertEquals("It is dinner time !", sent[1]);
+    }
+ // -----------------------------------------------------------------------
+    // TEST 2: Display the longest message
+    // Expected: "Where are you? You are late! I have asked you to be on time."
+    // -----------------------------------------------------------------------
+    @Test
+    public void testLongestMessage() {
+        Message msg2 = new Message(2, "+27838884567",
+                "Where are you? You are late! I have asked you to be on time.");
+        msg2.sentMessage(3); // Store
+
+        String longest = Message.longestMessage();
+        assertEquals("Where are you? You are late! I have asked you to be on time.", longest);
+    }
+ // -----------------------------------------------------------------------
+    // TEST 3: Search for message by ID — returns correct recipient and message
+    // -----------------------------------------------------------------------
+    @Test
+    public void testSearchByMessageID() {
+        Message msg4 = new Message(4, "0838884567", "It is dinner time !");
+        msg4.sentMessage(1); // Send
+
+        String id = msg4.getMessageID();
+        String result = Message.searchByMessageID(id);
+        assertTrue(result.contains("It is dinner time !"));
+    }
+ // -----------------------------------------------------------------------
+    // TEST 4: Search messages by recipient
+    // Recipient +27838884567 has two messages stored
+    // -----------------------------------------------------------------------
+    @Test
+    public void testSearchByRecipient() {
+        Message msg2 = new Message(2, "+27838884567",
+                "Where are you? You are late! I have asked you to be on time.");
+        msg2.sentMessage(3); // Store
+
+        Message msg5 = new Message(5, "+27838884567", "Ok, I am leaving without you.");
+        msg5.sentMessage(3); // Store
+
+        String result = Message.searchByRecipient("+27838884567");
+        assertTrue(result.contains("Where are you? You are late! I have asked you to be on time."));
+        assertTrue(result.contains("Ok, I am leaving without you."));
+    }
+
 
     // -----------------------------------------------------------------------
-    // TEST 1: Message is under 250 characters
+    // TEST 5: Delete message using message hash
+    // -----------------------------------------------------------------------
+    @Test
+    public void testDeleteByHash() {
+        Message msg2 = new Message(2, "+27838884567",
+                "Where are you? You are late! I have asked you to be on time.");
+        msg2.sentMessage(3); // Store
+
+        String hash = msg2.getMessageHash();
+        String result = Message.deleteByHash(hash);
+        assertTrue(result.contains("successfully deleted"));
+    }
+
+
+
+    // -----------------------------------------------------------------------
+    // TEST 6: Message is under 250 characters
     // -----------------------------------------------------------------------
     @Test
     public void testMessageUnder250Characters() {
@@ -22,7 +97,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 2: Message exceeds 250 characters
+    // TEST 7: Message exceeds 250 characters
     // -----------------------------------------------------------------------
     @Test
     public void testMessageExceeds250Characters() {
@@ -39,7 +114,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 3: Recipient cell number correctly formatted
+    // TEST 8: Recipient cell number correctly formatted
     // -----------------------------------------------------------------------
     @Test
     public void testRecipientCellCorrect() {
@@ -48,7 +123,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 4: Recipient cell number incorrectly formatted
+    // TEST 9: Recipient cell number incorrectly formatted
     // -----------------------------------------------------------------------
     @Test
     public void testRecipientCellIncorrect() {
@@ -59,7 +134,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 5: Message hash ends with correct format
+    // TEST 10: Message hash ends with correct format
     // -----------------------------------------------------------------------
     @Test
     public void testMessageHashCorrect() {
@@ -69,7 +144,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 6: Message ID is exactly 10 characters
+    // TEST 11: Message ID is exactly 10 characters
     // -----------------------------------------------------------------------
     @Test
     public void testMessageIDCreated() {
@@ -79,7 +154,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 7: sentMessage() - Send (choice 1)
+    // TEST 12: sentMessage() - Send (choice 1)
     // -----------------------------------------------------------------------
     @Test
     public void testSentMessageSend() {
@@ -88,7 +163,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 8: sentMessage() - Disregard (choice 2)
+    // TEST 12: sentMessage() - Disregard (choice 2)
     // -----------------------------------------------------------------------
     @Test
     public void testSentMessageDisregard() {
@@ -97,7 +172,7 @@ public class MessageTest {
     }
 
     // -----------------------------------------------------------------------
-    // TEST 9: sentMessage() - Store (choice 3)
+    // TEST 13: sentMessage() - Store (choice 3)
     // -----------------------------------------------------------------------
     @Test
     public void testSentMessageStore() {
